@@ -1,0 +1,5 @@
+site_name: Platform Portal (Backstage)
+docs_dir: .
+plugins:
+  - techdocs-core
+  - same-dir

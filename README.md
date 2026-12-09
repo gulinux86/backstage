@@ -19,6 +19,14 @@ Created with `@backstage/create-app` 0.9.4 (new frontend system), then:
 | The **Novo serviço** template | `templates/novo-servico/template.yaml` |
 | Teams and users | `catalog/org.yaml` |
 | Image built entirely in Docker | `Dockerfile` (root); `packages/backend/Dockerfile` is create-app's host-build variant, unused |
+| Templates **Ajustar recursos** and **Adicionar segredo** | `templates/`; they run platform-gitops' `app-resources` and `app-secret` |
+| `platform:github:dispatch-and-wait`: dispatches a workflow and follows its run, so a template shows the run's steps and fails when it fails | `packages/backend/src/modules/dispatchAndWait.ts` |
+| Argo CD on a service's page (Roadie), through a read-only account eks-terraform creates | `argocd:` in `app-config.production.yaml`; credentials from `platform/argocd/backstage` |
+| GitHub Actions tab (runs of the service's repository) | `@backstage-community/plugin-github-actions` |
+| HTTPRoutes on the Kubernetes tab | `kubernetes.customResources` |
+| TechDocs: each repository's markdown, built on first view (MkDocs in the image, `mkdocs.yml` with `same-dir`) | `techdocs:`; `Dockerfile` |
+| Systems `platform` and `services` | `catalog/systems.yaml` |
+| Branding, home page (favourites, recently visited, platform links) | `packages/app/src/modules/` |
 
 The org and the template are read from GitHub (`main`), not baked into the image: a
 change to either is a commit here, picked up on the next catalog refresh.
@@ -31,6 +39,15 @@ StatefulSet, and an ExternalSecret over `platform/backstage` in Secrets Manager
 
 ```bash
 kubectl -n backstage port-forward svc/backstage 7007:7007   # http://localhost:7007
+```
+
+### Port-forwards the service links assume
+
+```bash
+kubectl -n backstage     port-forward svc/backstage 7007:7007                      # portal
+kubectl -n argocd        port-forward svc/argocd-server 8080:80                    # Argo CD (http)
+kubectl -n observability port-forward svc/kube-prometheus-stack-grafana 3000:80    # Grafana
+kubectl -n observability port-forward svc/kiali 20001:20001                        # Kiali
 ```
 
 ### One-time setup

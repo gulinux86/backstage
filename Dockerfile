@@ -42,9 +42,16 @@ COPY --from=build --chown=node:node /app/packages/backend/dist/skeleton/ ./
 RUN yarn workspaces focus --all --production && rm -rf "$(yarn cache clean)" .yarn
 
 FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
-# OS fixes published since the base image was built, then remove what the app never
-# runs: npm and corepack carry their own dependency trees the scan would report.
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+# OS fixes published since the base image was built; Python for TechDocs (MkDocs
+# builds each service's docs on first view, techdocs.generator.runIn: local). Then
+# remove what the app never runs: npm and corepack, and pip once the venv is filled —
+# each carries its own dependency tree the scan would report.
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/* \
+ && python3 -m venv /opt/mkdocs \
+ && /opt/mkdocs/bin/pip install --no-cache-dir mkdocs-techdocs-core==2.0.0 mkdocs-same-dir==0.1.5 \
+ && /opt/mkdocs/bin/pip uninstall -y pip setuptools \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
@@ -53,6 +60,7 @@ COPY --from=deps --chown=1000:1000 /app ./
 COPY --from=build --chown=1000:1000 /app/packages/backend/dist/bundle/ ./
 COPY --chown=1000:1000 app-config.yaml app-config.production.yaml ./
 ENV NODE_ENV=production
+ENV PATH=/opt/mkdocs/bin:$PATH
 # Numeric: the platform runs pods with runAsNonRoot, which cannot verify a name.
 USER 1000:1000
 EXPOSE 7007

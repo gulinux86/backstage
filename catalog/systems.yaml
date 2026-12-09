@@ -1,0 +1,20 @@
+# How the catalog groups things. The platform repositories belong to `platform`;
+# services created by "Novo serviço" belong to `services` and depend on what runs
+# them, so the catalog graph shows how a service reaches the cluster.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: platform
+  title: Plataforma
+  description: The EKS platform itself — cluster, GitOps, release pipeline and portal.
+spec:
+  owner: platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: services
+  title: Serviços
+  description: Every service onboarded onto the platform.
+spec:
+  owner: platform
