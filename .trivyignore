@@ -1,0 +1,17 @@
+# Findings the release scan (ci-templates service-release, Trivy) accepts, each with
+# why and until when. Trivy reads this file from the build context's root. Revisit
+# on every Backstage bump: drop an entry as soon as upstream allows the fix.
+
+# tar 7.x: fixed only in tar 8, and Backstage itself pins tar ^7.5.21
+# (backend-defaults, scaffolder-node, cli). Forcing a major under it risks the
+# archive reading the scaffolder and TechDocs rely on. Archives come from this
+# owner's own GitHub repositories.
+CVE-2026-140118 exp:2027-01-31
+CVE-2026-140240 exp:2027-01-31
+CVE-2026-140241 exp:2027-01-31
+CVE-2026-140244 exp:2027-01-31
+
+# @graphql-tools/utils 8.x: fixed only in 12.x. Pulled solely by mockttp, the HTTP
+# mock server of @backstage/backend-openapi-utils' test helpers — never started by
+# the running backend.
+CVE-2026-104852 exp:2027-01-31
