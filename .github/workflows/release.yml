@@ -1,0 +1,32 @@
+# Build, scan and push through the platform (ci-templates' service-release):
+#   pull request  build + scan, nothing pushed
+#   push to main  build + scan + push to ECR apps/backstage
+#
+# Backstage is a platform component, not an app-gitops application: there is no
+# apps/backstage/values.yaml, so service-release stops after the push (a warning,
+# not a failure). The image is pinned in platform-gitops
+# components/backstage/backstage.yaml by pull request; the run summary and the
+# `release-image` artifact carry it.
+name: release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: gulinux86/ci-templates/.github/workflows/service-release.yml@0b86a220c2ffd7c72867a7f9ca20acb56c7dd08b # master, pre-v1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      app: backstage
+    secrets:
+      ecr-push-role-arn: ${{ secrets.ECR_PUSH_ROLE_ARN }}
+      gitops-app-client-id: ${{ secrets.GITOPS_APP_CLIENT_ID }}
+      gitops-app-private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

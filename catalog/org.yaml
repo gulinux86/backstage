@@ -1,0 +1,17 @@
+# Who can sign in, and the teams that own services. Sign-in resolves a GitHub login to
+# the User of the same name: add people here to let them in.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform
+  description: Platform team
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: gulinux86
+spec:
+  memberOf: [platform]

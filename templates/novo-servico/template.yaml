@@ -1,0 +1,75 @@
+# "Novo serviço": a new service on the platform, end to end.
+#
+# The form only collects the inputs; platform-gitops' onboard-app does the work —
+# repository from the service skeleton, first build, apps/<name>/values.yaml in
+# app-gitops, the tenant in platform-gitops, Argo CD deploys it. The new repository
+# carries a catalog-info.yaml, so the service appears in the catalog by itself within
+# a few minutes (GitHub discovery).
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: novo-servico
+  title: Novo serviço
+  description: Cria um serviço novo na plataforma — repositório, pipeline, deploy no EKS e rota no gateway.
+  tags: [go, service, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Serviço
+      required: [name, owner]
+      properties:
+        name:
+          title: Nome
+          type: string
+          description: Repositório, apps/<nome> e namespace app-<nome>. Minúsculas, números e hífen.
+          pattern: '^[a-z][a-z0-9-]{0,38}[a-z0-9]$'
+          ui:autofocus: true
+        owner:
+          title: Time dono
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+    - title: Plataforma
+      properties:
+        path:
+          title: Rota no gateway
+          type: string
+          description: Vazio usa /<nome>.
+          pattern: '^(/[a-z0-9]([a-z0-9/-]*[a-z0-9])?)?$'
+        secrets:
+          title: Ler segredos em apps/<nome>/* no Secrets Manager
+          type: boolean
+          default: false
+
+  steps:
+    - id: onboard
+      name: Disparar o onboarding (platform-gitops onboard-app)
+      action: github:actions:dispatch
+      input:
+        repoUrl: github.com?owner=gulinux86&repo=platform-gitops
+        workflowId: onboard-app.yml
+        branchOrTagName: main
+        workflowInputs:
+          name: ${{ parameters.name }}
+          team: ${{ parameters.owner | parseEntityRef | pick('name') }}
+          path: ${{ parameters.path or '' }}
+          secrets: ${{ 'true' if parameters.secrets else 'false' }}
+
+  output:
+    text:
+      - title: Próximos passos
+        content: |
+          O onboarding leva uns 3 minutos: repositório, primeiro build, as duas PRs e o deploy.
+          Acompanhe em **Onboarding**. O serviço aparece no catálogo sozinho logo depois.
+    links:
+      - title: Onboarding (GitHub Actions)
+        url: https://github.com/gulinux86/platform-gitops/actions/workflows/onboard-app.yml
+      - title: Repositório
+        url: https://github.com/gulinux86/${{ parameters.name }}
+      - title: No catálogo
+        icon: catalog
+        url: /catalog/default/component/${{ parameters.name }}
