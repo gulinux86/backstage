@@ -1,0 +1,74 @@
+# "Ajustar recursos": CPU, memory and replicas of a service, without editing YAML.
+#
+# platform-gitops' app-resources workflow writes them into apps/<name>/values.yaml in
+# app-gitops and merges the pull request once its checks pass — the chart schema and
+# the cluster's admission policies still decide what is acceptable.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: ajustar-recursos
+  title: Ajustar recursos
+  description: Muda CPU, memória e réplicas de um serviço — PR no app-gitops, validada e aplicada.
+  tags: [service, resources, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Serviço e recursos
+      required: [service]
+      properties:
+        service:
+          title: Serviço
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        cpu:
+          title: CPU (request)
+          type: string
+          description: Ex. 100m, 250m, 1. Vazio mantém o atual.
+          pattern: '^([0-9]+m|[0-9]+(\.[0-9]+)?)?$'
+        memory:
+          title: Memória (request e limit)
+          type: string
+          description: Ex. 128Mi, 512Mi, 1Gi. Vazio mantém o atual.
+          pattern: '^([0-9]+(Mi|Gi))?$'
+        minReplicas:
+          title: Réplicas mínimas
+          type: string
+          description: 2 ou mais. Vazio mantém o atual.
+          pattern: '^([2-9]|[1-9][0-9])?$'
+        maxReplicas:
+          title: Réplicas máximas
+          type: string
+          description: Vazio mantém o atual.
+          pattern: '^([2-9]|[1-9][0-9])?$'
+
+  steps:
+    - id: change
+      name: Aplicar (platform-gitops app-resources)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: app-resources.yml
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          cpu: ${{ parameters.cpu or '' }}
+          memory: ${{ parameters.memory or '' }}
+          min_replicas: ${{ parameters.minReplicas or '' }}
+          max_replicas: ${{ parameters.maxReplicas or '' }}
+
+  output:
+    text:
+      - title: Pronto
+        content: |
+          A PR foi validada e mergeada; o Argo CD aplica a mudança em instantes.
+    links:
+      - title: Execução
+        url: ${{ steps.change.output.runUrl }}
+      - title: values.yaml
+        url: https://github.com/gulinux86/app-gitops/blob/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

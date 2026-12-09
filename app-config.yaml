@@ -17,8 +17,10 @@ app:
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
     # Visit data is stored via UserSettings storage if available, otherwise browser localStorage.
-    # - api:home/visits: true
-    # - app-root-element:home/visit-listener: true
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
+    # A developer tool, not something a service owner needs in the menu.
+    - page:app-visualizer: false
     # The example joke widget calls an external API (official-joke-api.appspot.com)
     # that fails, showing "Failed to fetch". Disabled, so it is gone from saved
     # layouts and the widget picker too.
@@ -210,6 +212,15 @@ catalog:
     #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/acme-corp.yaml
     #   rules:
     #     - allow: [User, Group]
+
+# Argo CD for local development: the port-forward on 8080 (svc port 80).
+# app-config.production.yaml points at the in-cluster server instead.
+argocd:
+  appLocatorMethods:
+    - type: config
+      instances:
+        - name: local
+          url: http://localhost:8080
 
 kubernetes:
   # see https://backstage.io/docs/features/kubernetes/configuration for kubernetes configuration options

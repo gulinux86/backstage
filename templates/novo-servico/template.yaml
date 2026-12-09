@@ -47,13 +47,15 @@ spec:
 
   steps:
     - id: onboard
-      name: Disparar o onboarding (platform-gitops onboard-app)
-      action: github:actions:dispatch
+      name: Onboarding (platform-gitops onboard-app)
+      # Dispatches the workflow and follows its run here: repository, first build,
+      # the app-gitops and platform-gitops pull requests. Fails if the run fails.
+      action: platform:github:dispatch-and-wait
       input:
-        repoUrl: github.com?owner=gulinux86&repo=platform-gitops
+        owner: gulinux86
+        repo: platform-gitops
         workflowId: onboard-app.yml
-        branchOrTagName: main
-        workflowInputs:
+        inputs:
           name: ${{ parameters.name }}
           team: ${{ parameters.owner | parseEntityRef | pick('name') }}
           path: ${{ parameters.path or '' }}
@@ -61,13 +63,14 @@ spec:
 
   output:
     text:
-      - title: Próximos passos
+      - title: Pronto
         content: |
-          O onboarding leva uns 3 minutos: repositório, primeiro build, as duas PRs e o deploy.
-          Acompanhe em **Onboarding**. O serviço aparece no catálogo sozinho logo depois.
+          **${{ parameters.name }}** foi criado: repositório, primeiro build e as duas PRs mergeadas.
+          O Argo CD faz o deploy em `app-${{ parameters.name }}` em instantes, na rota
+          `${{ parameters.path or '/' + parameters.name }}`. O serviço aparece no catálogo em até 5 minutos.
     links:
-      - title: Onboarding (GitHub Actions)
-        url: https://github.com/gulinux86/platform-gitops/actions/workflows/onboard-app.yml
+      - title: Execução do onboarding
+        url: ${{ steps.onboard.output.runUrl }}
       - title: Repositório
         url: https://github.com/gulinux86/${{ parameters.name }}
       - title: No catálogo

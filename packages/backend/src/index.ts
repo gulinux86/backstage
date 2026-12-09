@@ -7,6 +7,7 @@
  */
 
 import { createBackend } from '@backstage/backend-defaults';
+import { argocdServiceFactory } from '@roadiehq/backstage-plugin-argo-cd-backend';
 
 const backend = createBackend();
 
@@ -19,6 +20,8 @@ backend.add(import('@backstage/plugin-scaffolder-backend-module-github'));
 backend.add(
   import('@backstage/plugin-scaffolder-backend-module-notifications'),
 );
+// platform:github:dispatch-and-wait, for the templates that run platform workflows.
+backend.add(import('./modules/dispatchAndWait'));
 
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
@@ -63,6 +66,11 @@ backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
 
 // kubernetes plugin
 backend.add(import('@backstage/plugin-kubernetes-backend'));
+
+// Argo CD (Roadie): sync status and deploy history on a service's page, read with
+// a read-only Argo CD account (argocd.* in app-config.production.yaml).
+backend.add(argocdServiceFactory);
+backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
 
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));

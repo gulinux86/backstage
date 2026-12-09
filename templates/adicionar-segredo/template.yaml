@@ -1,0 +1,63 @@
+# "Adicionar segredo": a Secrets Manager value as an environment variable of a
+# service. The value itself never passes through Backstage or GitHub: create it in
+# Secrets Manager first (apps/<service>/<key>). The workflow allows the service to
+# read apps/<service>/* (tenant registry) and adds the reference to its values.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: adicionar-segredo
+  title: Adicionar segredo
+  description: Injeta um segredo do Secrets Manager como variável de ambiente de um serviço.
+  tags: [service, secrets, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Segredo
+      description: |
+        Crie o valor antes, fora do Backstage:
+        `aws secretsmanager create-secret --name apps/<serviço>/<chave> --secret-string '<valor>'`
+      required: [service, env, key]
+      properties:
+        service:
+          title: Serviço
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        env:
+          title: Variável de ambiente
+          type: string
+          description: Ex. DB_PASSWORD
+          pattern: '^[A-Z_][A-Z0-9_]*$'
+        key:
+          title: Chave no Secrets Manager
+          type: string
+          description: O que vem depois de apps/<serviço>/ — ex. db-password
+          pattern: '^[A-Za-z0-9][A-Za-z0-9/_+=.@-]*$'
+
+  steps:
+    - id: change
+      name: Aplicar (platform-gitops app-secret)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: app-secret.yml
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          env: ${{ parameters.env }}
+          key: ${{ parameters.key }}
+
+  output:
+    text:
+      - title: Pronto
+        content: |
+          `${{ parameters.env }}` vem de `apps/${{ parameters.service | parseEntityRef | pick('name') }}/${{ parameters.key }}`.
+          Os pods são recriados com a variável assim que o Argo CD aplicar.
+    links:
+      - title: Execução
+        url: ${{ steps.change.output.runUrl }}

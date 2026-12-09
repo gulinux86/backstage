@@ -47,7 +47,17 @@ catalog:
       rules:
         - allow: [User, Group]
     - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/catalog/systems.yaml
+    - type: url
       target: https://github.com/gulinux86/backstage/blob/main/templates/novo-servico/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/ajustar-recursos/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/adicionar-segredo/template.yaml
       rules:
         - allow: [Template]
   providers:
@@ -76,10 +86,37 @@ kubernetes:
           url: https://kubernetes.default.svc
           authProvider: serviceAccount
           caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+  # Shown on a service's Kubernetes tab next to the built-in kinds: its route on the
+  # shared gateway. The ClusterRole (platform-gitops) already allows reading them.
+  customResources:
+    - group: gateway.networking.k8s.io
+      apiVersion: v1
+      plural: httproutes
 
+# Argo CD: sync status, health and deploy history on a service's page
+# (argocd/app-name annotation). Read with the read-only account eks-terraform
+# creates; its password comes from platform/argocd/backstage. Plain HTTP inside the
+# cluster: the plugin cannot trust Argo CD's self-signed certificate.
+argocd:
+  username: ${ARGOCD_USERNAME}
+  password: ${ARGOCD_PASSWORD}
+  # Links into the UI, through the usual port-forward (svc port 80).
+  baseUrl: http://localhost:8080
+  revisionsToLoad: 5
+  appLocatorMethods:
+    - type: config
+      instances:
+        - name: in-cluster
+          url: http://argocd-server.argocd.svc
+
+# Docs from each repository's mkdocs.yml (backstage.io/techdocs-ref: dir:.),
+# built on first view with the MkDocs in the image and kept in an emptyDir: the root
+# filesystem is read-only, and a restart just rebuilds them.
 techdocs:
   builder: local
   generator:
     runIn: local
   publisher:
     type: local
+    local:
+      publishDirectory: /tmp/techdocs
