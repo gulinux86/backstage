@@ -72,6 +72,19 @@ backend.add(import('@backstage/plugin-kubernetes-backend'));
 backend.add(argocdServiceFactory);
 backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
 
+// Kiali: the mesh graph of a service's namespace (kiali.* in
+// app-config.production.yaml; entities opt in with kiali.io/namespace).
+backend.add(import('@backstage-community/plugin-kiali-backend'));
+
+// Tech Insights: facts about each entity and the checks scored from them
+// (techInsights.* in app-config.yaml). jsonfc evaluates the checks;
+// platformFacts adds the platform's own facts (./modules/platformFacts).
+backend.add(import('@backstage-community/plugin-tech-insights-backend'));
+backend.add(
+  import('@backstage-community/plugin-tech-insights-backend-module-jsonfc'),
+);
+backend.add(import('./modules/platformFacts'));
+
 // user settings plugin
 backend.add(import('@backstage/plugin-user-settings-backend'));
 

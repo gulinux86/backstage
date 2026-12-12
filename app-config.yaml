@@ -45,6 +45,21 @@ app:
             $any:
               - metadata.annotations.argocd/app-name: { $exists: true }
               - metadata.annotations.argocd/app-selector: { $exists: true }
+    # Tech Insights: the scorecard tab and card only on services. Its platform
+    # checks read facts collected for kind:component, spec.type:service (the
+    # platformFactRetriever), so on a repository they would all show as missing.
+    - entity-content:tech-insights/scorecards-content:
+        config:
+          title: Scorecard
+          filter:
+            spec.type: service
+    - entity-card:tech-insights/scorecards:
+        config:
+          filter:
+            spec.type: service
+    # GitHub pull requests: the tab and the stats card on the overview. The table
+    # card would repeat the tab on the overview page, so it is off.
+    - entity-card:github-pull-requests/table: false
     # The example joke widget calls an external API (official-joke-api.appspot.com)
     # that fails, showing "Failed to fetch". Disabled, so it is gone from saved
     # layouts and the widget picker too.
@@ -258,3 +273,94 @@ permission:
 mcpActions:
   name: 'Platform Portal' # defaults to "backstage"
   description: 'Tools for managing your software catalog, creating new services from templates, and exploring your developer portal' # optional
+
+# Local development reaches Kiali through the usual port-forward; production
+# overrides this with the in-cluster address (app-config.production.yaml).
+kiali:
+  providers:
+    - name: default
+      url: http://localhost:20001/kiali/
+
+# Tech Insights: facts collected on a schedule, and the checks the Tech Insights
+# tab scores from them. Three built-in retrievers plus the platform's own
+# (packages/backend/src/modules/platformFacts.ts); a retriever runs only if it is
+# named here. Facts are kept two weeks.
+techInsights:
+  factRetrievers:
+    entityOwnershipFactRetriever:
+      cadence: '*/15 * * * *'
+      lifecycle: { timeToLive: { weeks: 2 } }
+    entityMetadataFactRetriever:
+      cadence: '*/15 * * * *'
+      lifecycle: { timeToLive: { weeks: 2 } }
+    techdocsFactRetriever:
+      cadence: '*/15 * * * *'
+      lifecycle: { timeToLive: { weeks: 2 } }
+    platformFactRetriever:
+      cadence: '*/15 * * * *'
+      lifecycle: { timeToLive: { weeks: 2 } }
+  factChecker:
+    checks:
+      groupOwner:
+        type: json-rules-engine
+        name: Dono é um time
+        description: spec.owner aponta para um Group do catálogo, não para uma pessoa.
+        factIds: [entityOwnershipFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasGroupOwner, operator: equal, value: true }
+      description:
+        type: json-rules-engine
+        name: Tem descrição
+        description: metadata.description preenchido.
+        factIds: [entityMetadataFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasDescription, operator: equal, value: true }
+      techdocs:
+        type: json-rules-engine
+        name: Tem documentação
+        description: backstage.io/techdocs-ref, para a aba Docs.
+        factIds: [techdocsFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasAnnotationBackstageIoTechdocsRef, operator: equal, value: true }
+      argocd:
+        type: json-rules-engine
+        name: Deploy pelo Argo CD
+        description: argocd/app-name aponta para a Application do serviço.
+        factIds: [platformFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasArgocdApp, operator: equal, value: true }
+      kubernetes:
+        type: json-rules-engine
+        name: Visão do Kubernetes
+        description: backstage.io/kubernetes-label-selector, para a aba Kubernetes.
+        factIds: [platformFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasKubernetesView, operator: equal, value: true }
+      kiali:
+        type: json-rules-engine
+        name: Visão do mesh (Kiali)
+        description: kiali.io/namespace, para a aba Kiali.
+        factIds: [platformFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasKialiView, operator: equal, value: true }
+      system:
+        type: json-rules-engine
+        name: Pertence a um sistema
+        description: spec.system preenchido.
+        factIds: [platformFactRetriever]
+        rule:
+          conditions:
+            all:
+              - { fact: hasSystem, operator: equal, value: true }
