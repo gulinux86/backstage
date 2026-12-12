@@ -23,20 +23,28 @@ app:
     - page:app-visualizer: false
     # Roadie's Argo CD tab and cards ship with no filter (the cards only check
     # kind:component), so every repository — ci-templates, eks-terraform, app-gitops —
-    # showed a "Missing Annotation" page. Only entities that name an Argo CD
-    # Application get them: the services, whose catalog-info carries argocd/app-name.
+    # showed a "Missing Annotation" page. Only entities that name Argo CD
+    # Applications get them: by argocd/app-name (the services, eks-terraform's root)
+    # or argocd/app-selector (platform-gitops and app-gitops, by the platform/repo
+    # label on their Applications). ci-templates deploys nothing and gets none.
     - entity-content:argocd/ArgoCdPage:
         config:
           filter:
-            metadata.annotations.argocd/app-name: { $exists: true }
+            $any:
+              - metadata.annotations.argocd/app-name: { $exists: true }
+              - metadata.annotations.argocd/app-selector: { $exists: true }
     - entity-card:argocd/overviewCard:
         config:
           filter:
-            metadata.annotations.argocd/app-name: { $exists: true }
+            $any:
+              - metadata.annotations.argocd/app-name: { $exists: true }
+              - metadata.annotations.argocd/app-selector: { $exists: true }
     - entity-card:argocd/historyCard:
         config:
           filter:
-            metadata.annotations.argocd/app-name: { $exists: true }
+            $any:
+              - metadata.annotations.argocd/app-name: { $exists: true }
+              - metadata.annotations.argocd/app-selector: { $exists: true }
     # The example joke widget calls an external API (official-joke-api.appspot.com)
     # that fails, showing "Failed to fetch". Disabled, so it is gone from saved
     # layouts and the widget picker too.
