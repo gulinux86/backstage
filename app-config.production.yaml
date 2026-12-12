@@ -62,13 +62,14 @@ catalog:
         - allow: [Template]
   providers:
     github:
-      # Every repository of the owner with a catalog-info.yaml on main: what
-      # onboard-app creates (onboarding/skeleton has one) appears here by itself.
+      # Every repository of the owner with a catalog-info.yaml on its default branch:
+      # what onboard-app creates (onboarding/skeleton has one) appears here by itself.
+      # No `filters.branch`: it was `main`, and the provider then skips every
+      # repository whose default branch is another — ci-templates and eks-terraform
+      # are on `master`, so each service's dependsOn component:ci-templates dangled.
       owner:
         organization: gulinux86
         catalogPath: /catalog-info.yaml
-        filters:
-          branch: main
         schedule:
           frequency: { minutes: 5 }
           timeout: { minutes: 3 }
