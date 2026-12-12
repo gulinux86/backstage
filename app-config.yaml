@@ -6,13 +6,12 @@ app:
   packages: all
 
   extensions:
-    # Default landing page configuration.
-    # The catalog is mounted at /catalog by default but is overridden here to
-    # serve as the root page. To switch to the Home page, comment out the
-    # catalog path override and uncomment the path override under page:home below.
-    - page:catalog:
+    # English by default; the sidebar's language toggle (and Settings → Appearance)
+    # switches to Portuguese, kept per browser. pt-BR text: packages/app/src/modules/i18n.
+    - api:app/app-language:
         config:
-          path: /
+          defaultLanguage: en
+          availableLanguages: [en, pt-BR]
 
     # Visit tracking records which pages users navigate to and is disabled by default.
     # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
@@ -64,73 +63,64 @@ app:
     # that fails, showing "Failed to fetch". Disabled, so it is gone from saved
     # layouts and the widget picker too.
     - home-page-widget:home/random-joke: false
-    - home-page-widget:home/toolkit:
-        config:
-          tools:
-            - url: /create
-              label: Novo serviço
-              icon: kind:template
-            - url: https://github.com/gulinux86/platform-gitops/actions/workflows/onboard-app.yml
-              label: Onboarding runs
-              icon: github
-            - url: https://github.com/gulinux86/app-gitops
-              label: app-gitops
-              icon: github
-            - url: https://github.com/gulinux86/platform-gitops
-              label: platform-gitops
-              icon: github
-            - url: https://github.com/gulinux86/eks-terraform
-              label: eks-terraform
-              icon: github
-    - home-page-widget:home/world-clock:
-        config:
-          clockConfigs:
-            - label: NYC
-              timeZone: America/New_York
-            - label: UTC
-              timeZone: UTC
-            - label: São Paulo
-              timeZone: America/Sao_Paulo
+    # The home page is the landing page (/), built from the platform's own widgets
+    # (packages/app/src/modules/home). The stock toolkit and world clock are off:
+    # the Tools, Quick actions and Repositories widgets replace them, translated.
+    - home-page-widget:home/toolkit: false
+    - home-page-widget:home/world-clock: false
     - page:home:
         config:
-          # path: /
+          path: /
+          # A user who rearranged the page keeps their layout; "Restore defaults"
+          # brings this one back.
           defaultConfig:
-            - component: HomePageSearchBar
+            - component: Greeting
               column: 0
               row: 0
               width: 12
               height: 2
               deletable: false
-            - component: GettingStarted
+            - component: HomePageSearchBar
               column: 0
-              row: 1
-              width: 4
-              height: 11
-            - component: HomePageStarredEntities
-              column: 4
               row: 2
+              width: 12
+              height: 2
+              deletable: false
+            - component: QuickActions
+              column: 0
+              row: 4
               width: 4
-              height: 4
-            - component: HomePageToolkit
+              height: 6
+            - component: Starred
               column: 4
-              row: 6
+              row: 4
               width: 4
-              height: 3
-            - component: HomePageWorldClock
+              height: 6
+            - component: PlatformHealth
               column: 8
-              row: 6
+              row: 4
               width: 4
-              height: 3
-            - component: HomePageMostVisited
+              height: 6
+            - component: Tools
+              column: 0
+              row: 10
+              width: 4
+              height: 7
+            - component: Docs
               column: 4
-              row: 9
+              row: 10
               width: 4
-              height: 4
-            - component: HomePageRecentlyVisited
+              height: 7
+            - component: Recent
               column: 8
-              row: 9
+              row: 10
               width: 4
-              height: 4
+              height: 7
+            - component: Repositories
+              column: 0
+              row: 17
+              width: 12
+              height: 5
 
 organization:
   name: gulinux86
