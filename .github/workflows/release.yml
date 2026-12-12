@@ -1,12 +1,14 @@
-# Build, scan and push through the platform (ci-templates' service-release):
-#   pull request  build + scan, nothing pushed
-#   push to main  build + scan + push to ECR apps/backstage
+# Build, scan and push through the platform (ci-templates' service-release), then
+# propose the new image to platform-gitops:
+#   pull request  build + scan, nothing pushed, nothing proposed
+#   push to main  build + scan + push to ECR apps/backstage, then a pull request in
+#                 platform-gitops pinning it in components/backstage/backstage.yaml
 #
 # Backstage is a platform component, not an app-gitops application: there is no
-# apps/backstage/values.yaml, so service-release stops after the push (a warning,
-# not a failure). The image is pinned in platform-gitops
-# components/backstage/backstage.yaml by pull request; the run summary and the
-# `release-image` artifact carry it.
+# apps/backstage/values.yaml, so service-release's own promote step stops after the
+# push (a warning, not a failure). The `promote` job below does the same thing for
+# the platform repository instead. Its pull request is never auto-merged: a new
+# portal image is reviewed and merged by hand.
 name: release
 
 on:
@@ -30,3 +32,103 @@ jobs:
       ecr-push-role-arn: ${{ secrets.ECR_PUSH_ROLE_ARN }}
       gitops-app-client-id: ${{ secrets.GITOPS_APP_CLIENT_ID }}
       gitops-app-private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+
+  promote:
+    needs: release
+    # The image output is empty on pull requests: nothing was pushed.
+    if: needs.release.outputs.image != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # One release at a time, in order: a later commit's pull request must not be
+    # opened before an earlier one's.
+    concurrency:
+      group: backstage-promote
+      cancel-in-progress: false
+    env:
+      PLATFORM: gulinux86/platform-gitops
+      FILE: components/backstage/backstage.yaml
+    steps:
+      # The same App service-release uses for app-gitops (gulinux86-service-release),
+      # scoped to platform-gitops for an hour. A pull request opened with this
+      # workflow's GITHUB_TOKEN would not start platform-gitops' CI; one opened by
+      # an App does. The App must be installed on platform-gitops.
+      - name: platform-gitops token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.GITOPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: gulinux86
+          repositories: platform-gitops
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          repository: ${{ env.PLATFORM }}
+          token: ${{ steps.token.outputs.token }}
+          path: platform
+
+      - name: Pin the new image
+        id: pin
+        working-directory: platform
+        env:
+          IMAGE: ${{ needs.release.outputs.image }}
+        run: |
+          set -euo pipefail
+          # The Deployment's one image line for apps/backstage; anything else
+          # (another container, another image) is left alone.
+          PATTERN='^( *image: )[^ ]*/apps/backstage:[^ ]*$'
+          COUNT=$(grep -cE "$PATTERN" "$FILE" || true)
+          if [ "$COUNT" != 1 ]; then
+            echo "::error::$FILE has $COUNT apps/backstage image lines; expected exactly one"
+            exit 1
+          fi
+          sed -i -E "s|$PATTERN|\1$IMAGE|" "$FILE"
+          if git diff --quiet; then
+            echo "$FILE already pins $IMAGE"
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >>"$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        if: steps.pin.outputs.changed == 'true'
+        working-directory: platform
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          IMAGE: ${{ needs.release.outputs.image }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_SHA::12}"
+          BRANCH="release/backstage/$TAG"
+          SUBJECT="${COMMIT_MESSAGE%%$'\n'*}"
+          git config user.name "service-release"
+          git config user.email "service-release@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -qam "fix: roll Backstage to ${TAG::7}" -m "From $SOURCE/commit/$GITHUB_SHA"
+          git push -q origin "$BRANCH"
+
+          BODY=$(printf '%s\n' \
+            "Pins \`$IMAGE\` in \`$FILE\`." \
+            "" \
+            "- Change: $SUBJECT" \
+            "- Source: $SOURCE/commit/$GITHUB_SHA" \
+            "- Build, scan and push: $RUN" \
+            "" \
+            "Opened by backstage's release workflow. Review and merge by hand; Argo CD rolls the pod.")
+          URL=$(gh pr create --repo "$PLATFORM" --head "$BRANCH" --base main \
+            --title "fix: roll Backstage to ${TAG::7}" --body "$BODY")
+          echo "### Opened $URL" >>"$GITHUB_STEP_SUMMARY"
+
+          # Older Backstage release pull requests are superseded: merging one after
+          # this would roll the portal back.
+          gh pr list --repo "$PLATFORM" --state open --json number,headRefName \
+            -q ".[] | select(.headRefName | startswith(\"release/backstage/\")) | select(.headRefName != \"$BRANCH\") | .number" |
+            while read -r OLD; do
+              gh pr close "$OLD" --repo "$PLATFORM" --delete-branch --comment "Superseded by $URL."
+            done
