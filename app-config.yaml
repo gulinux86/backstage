@@ -63,6 +63,17 @@ app:
     # that fails, showing "Failed to fetch". Disabled, so it is gone from saved
     # layouts and the widget picker too.
     - home-page-widget:home/random-joke: false
+    # Catalog Graph opened from the sidebar has no entity to start from and drew an
+    # empty page. It starts from the two systems instead, so it shows the whole
+    # platform: what each system holds, and what those components depend on.
+    - page:catalog-graph:
+        config:
+          rootEntityRefs:
+            - system:default/platform
+            - system:default/services
+          maxDepth: 2
+          unidirectional: false
+          mergeRelations: true
     # The home page is the landing page (/), built from the platform's own widgets
     # (packages/app/src/modules/home). The stock toolkit and world clock are off:
     # the Tools, Quick actions and Repositories widgets replace them, translated.
