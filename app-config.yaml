@@ -289,12 +289,14 @@ techInsights:
     platformFactRetriever:
       cadence: '*/15 * * * *'
       lifecycle: { timeToLive: { weeks: 2 } }
+  # Check names and descriptions are bilingual: they are config, which the
+  # portal's language toggle does not translate.
   factChecker:
     checks:
       groupOwner:
         type: json-rules-engine
-        name: Dono é um time
-        description: spec.owner aponta para um Group do catálogo, não para uma pessoa.
+        name: Dono é um time · Owned by a team
+        description: spec.owner aponta para um Group do catálogo, não para uma pessoa. · spec.owner names a catalog Group, not a person.
         factIds: [entityOwnershipFactRetriever]
         rule:
           conditions:
@@ -302,8 +304,8 @@ techInsights:
               - { fact: hasGroupOwner, operator: equal, value: true }
       description:
         type: json-rules-engine
-        name: Tem descrição
-        description: metadata.description preenchido.
+        name: Tem descrição · Has a description
+        description: metadata.description preenchido. · metadata.description is set.
         factIds: [entityMetadataFactRetriever]
         rule:
           conditions:
@@ -311,8 +313,8 @@ techInsights:
               - { fact: hasDescription, operator: equal, value: true }
       techdocs:
         type: json-rules-engine
-        name: Tem documentação
-        description: backstage.io/techdocs-ref, para a aba Docs.
+        name: Tem documentação · Has docs
+        description: backstage.io/techdocs-ref, para a aba Docs. · backstage.io/techdocs-ref, for the Docs tab.
         factIds: [techdocsFactRetriever]
         rule:
           conditions:
@@ -320,8 +322,8 @@ techInsights:
               - { fact: hasAnnotationBackstageIoTechdocsRef, operator: equal, value: true }
       argocd:
         type: json-rules-engine
-        name: Deploy pelo Argo CD
-        description: argocd/app-name aponta para a Application do serviço.
+        name: Deploy pelo Argo CD · Deployed by Argo CD
+        description: argocd/app-name aponta para a Application do serviço. · argocd/app-name names the service's Application.
         factIds: [platformFactRetriever]
         rule:
           conditions:
@@ -329,8 +331,8 @@ techInsights:
               - { fact: hasArgocdApp, operator: equal, value: true }
       kubernetes:
         type: json-rules-engine
-        name: Visão do Kubernetes
-        description: backstage.io/kubernetes-label-selector, para a aba Kubernetes.
+        name: Visão do Kubernetes · Kubernetes view
+        description: backstage.io/kubernetes-label-selector, para a aba Kubernetes. · backstage.io/kubernetes-label-selector, for the Kubernetes tab.
         factIds: [platformFactRetriever]
         rule:
           conditions:
@@ -338,8 +340,8 @@ techInsights:
               - { fact: hasKubernetesView, operator: equal, value: true }
       kiali:
         type: json-rules-engine
-        name: Visão do mesh (Kiali)
-        description: kiali.io/namespace, para a aba Kiali.
+        name: Visão do mesh (Kiali) · Mesh view (Kiali)
+        description: kiali.io/namespace, para a aba Kiali. · kiali.io/namespace, for the Kiali tab.
         factIds: [platformFactRetriever]
         rule:
           conditions:
@@ -347,8 +349,8 @@ techInsights:
               - { fact: hasKialiView, operator: equal, value: true }
       system:
         type: json-rules-engine
-        name: Pertence a um sistema
-        description: spec.system preenchido.
+        name: Pertence a um sistema · Belongs to a system
+        description: spec.system preenchido. · spec.system is set.
         factIds: [platformFactRetriever]
         rule:
           conditions:

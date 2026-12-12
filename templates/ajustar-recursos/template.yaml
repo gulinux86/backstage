@@ -7,19 +7,24 @@ apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
   name: ajustar-recursos
-  title: Ajustar recursos
-  description: Muda CPU, memória e réplicas de um serviço — PR no app-gitops, validada e aplicada.
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Ajustar recursos · Adjust resources
+  description: >-
+    Muda CPU, memória e réplicas de um serviço — PR no app-gitops, validada e aplicada.
+    · Changes a service's CPU, memory and replicas — an app-gitops pull request,
+    validated and applied.
   tags: [service, resources, platform]
 spec:
   owner: group:default/platform
   type: service
 
   parameters:
-    - title: Serviço e recursos
+    - title: Serviço e recursos · Service and resources
       required: [service]
       properties:
         service:
-          title: Serviço
+          title: Serviço · Service
           type: string
           ui:field: EntityPicker
           ui:options:
@@ -29,27 +34,27 @@ spec:
         cpu:
           title: CPU (request)
           type: string
-          description: Ex. 100m, 250m, 1. Vazio mantém o atual.
+          description: Ex. · e.g. 100m, 250m, 1. Vazio mantém o atual · Empty keeps the current one.
           pattern: '^([0-9]+m|[0-9]+(\.[0-9]+)?)?$'
         memory:
-          title: Memória (request e limit)
+          title: Memória · Memory (request + limit)
           type: string
-          description: Ex. 128Mi, 512Mi, 1Gi. Vazio mantém o atual.
+          description: Ex. · e.g. 128Mi, 512Mi, 1Gi. Vazio mantém o atual · Empty keeps the current one.
           pattern: '^([0-9]+(Mi|Gi))?$'
         minReplicas:
-          title: Réplicas mínimas
+          title: Réplicas mínimas · Minimum replicas
           type: string
-          description: 2 ou mais. Vazio mantém o atual.
+          description: 2 ou mais · 2 or more. Vazio mantém o atual · Empty keeps the current one.
           pattern: '^([2-9]|[1-9][0-9])?$'
         maxReplicas:
-          title: Réplicas máximas
+          title: Réplicas máximas · Maximum replicas
           type: string
-          description: Vazio mantém o atual.
+          description: Vazio mantém o atual · Empty keeps the current one.
           pattern: '^([2-9]|[1-9][0-9])?$'
 
   steps:
     - id: change
-      name: Aplicar (platform-gitops app-resources)
+      name: Aplicar · Apply (platform-gitops app-resources)
       action: platform:github:dispatch-and-wait
       input:
         owner: gulinux86
@@ -64,11 +69,12 @@ spec:
 
   output:
     text:
-      - title: Pronto
+      - title: Pronto · Done
         content: |
           A PR foi validada e mergeada; o Argo CD aplica a mudança em instantes.
+          · The pull request was validated and merged; Argo CD applies the change shortly.
     links:
-      - title: Execução
+      - title: Execução · Run
         url: ${{ steps.change.output.runUrl }}
       - title: values.yaml
         url: https://github.com/gulinux86/app-gitops/blob/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

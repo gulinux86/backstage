@@ -9,39 +9,45 @@ apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
   name: novo-servico
-  title: Novo serviço
-  description: Cria um serviço novo na plataforma — repositório, pipeline, deploy no EKS e rota no gateway.
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Novo serviço · New service
+  description: >-
+    Cria um serviço novo na plataforma — repositório, pipeline, deploy no EKS e rota no gateway.
+    · Creates a new service on the platform — repository, pipeline, EKS deploy and gateway route.
   tags: [go, service, platform]
 spec:
   owner: group:default/platform
   type: service
 
   parameters:
-    - title: Serviço
+    - title: Serviço · Service
       required: [name, owner]
       properties:
         name:
-          title: Nome
+          title: Nome · Name
           type: string
-          description: Repositório, apps/<nome> e namespace app-<nome>. Minúsculas, números e hífen.
+          description: >-
+            Repositório, apps/<nome> e namespace app-<nome>. Minúsculas, números e hífen.
+            · Repository, apps/<name> and namespace app-<name>. Lowercase, digits and hyphens.
           pattern: '^[a-z][a-z0-9-]{0,38}[a-z0-9]$'
           ui:autofocus: true
         owner:
-          title: Time dono
+          title: Time dono · Owning team
           type: string
           ui:field: OwnerPicker
           ui:options:
             catalogFilter:
               kind: Group
-    - title: Plataforma
+    - title: Plataforma · Platform
       properties:
         path:
-          title: Rota no gateway
+          title: Rota no gateway · Gateway route
           type: string
-          description: Vazio usa /<nome>.
+          description: Vazio usa /<nome> · Empty uses /<name>.
           pattern: '^(/[a-z0-9]([a-z0-9/-]*[a-z0-9])?)?$'
         secrets:
-          title: Ler segredos em apps/<nome>/* no Secrets Manager
+          title: Ler segredos em apps/<nome>/* no Secrets Manager · Read secrets under apps/<name>/*
           type: boolean
           default: false
 
@@ -63,16 +69,20 @@ spec:
 
   output:
     text:
-      - title: Pronto
+      - title: Pronto · Done
         content: |
           **${{ parameters.name }}** foi criado: repositório, primeiro build e as duas PRs mergeadas.
           O Argo CD faz o deploy em `app-${{ parameters.name }}` em instantes, na rota
           `${{ parameters.path or '/' + parameters.name }}`. O serviço aparece no catálogo em até 5 minutos.
+
+          **${{ parameters.name }}** was created: repository, first build and both pull requests merged.
+          Argo CD deploys it to `app-${{ parameters.name }}` shortly, on route
+          `${{ parameters.path or '/' + parameters.name }}`. The service shows in the catalog within 5 minutes.
     links:
-      - title: Execução do onboarding
+      - title: Execução do onboarding · Onboarding run
         url: ${{ steps.onboard.output.runUrl }}
-      - title: Repositório
+      - title: Repositório · Repository
         url: https://github.com/gulinux86/${{ parameters.name }}
-      - title: No catálogo
+      - title: No catálogo · In the catalog
         icon: catalog
         url: /catalog/default/component/${{ parameters.name }}

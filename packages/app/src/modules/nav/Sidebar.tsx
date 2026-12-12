@@ -106,6 +106,8 @@ const SidebarComponent = ({ navItems }: NavContentComponentProps) => {
       <SidebarGroup label={t('nav.search')} icon={<SearchIcon />} to="/search">
         <SidebarSearchModal />
       </SidebarGroup>
+      {/* At the top, right under search: the first thing a reader may need. */}
+      <LanguageToggle />
       <SidebarDivider />
       <SidebarGroup label={t('nav.menu')} icon={<MenuIcon />}>
         {nav.take('page:home')}
@@ -132,7 +134,6 @@ const SidebarComponent = ({ navItems }: NavContentComponentProps) => {
       </SidebarGroup>
       <SidebarSpace />
       <SidebarDivider />
-      <LanguageToggle />
       <NotificationsSidebarItem />
       <SidebarDivider />
       <SidebarGroup

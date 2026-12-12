@@ -122,6 +122,8 @@ export const translationsModule = createFrontendModule({
       createTranslationResource({
         ref: userSettingsTranslationRef,
         translations: {
+          // English too: the stock theme names, "Light"/"Dark", now mean Indigo.
+          en: () => import('./en/userSettings'),
           'pt-BR': () => import('./pt-BR/userSettings'),
         },
       }),
