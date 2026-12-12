@@ -5,8 +5,8 @@ apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: platform
-  title: Plataforma
-  description: The EKS platform itself — cluster, GitOps, release pipeline and portal.
+  title: Plataforma · Platform
+  description: A própria plataforma EKS — cluster, GitOps, pipeline de release e portal. · The EKS platform itself — cluster, GitOps, release pipeline and portal.
 spec:
   owner: platform
 ---
@@ -14,7 +14,7 @@ apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: services
-  title: Serviços
-  description: Every service onboarded onto the platform.
+  title: Serviços · Services
+  description: Todos os serviços na plataforma. · Every service onboarded onto the platform.
 spec:
   owner: platform

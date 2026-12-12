@@ -6,22 +6,26 @@ apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
   name: adicionar-segredo
-  title: Adicionar segredo
-  description: Injeta um segredo do Secrets Manager como variável de ambiente de um serviço.
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Adicionar segredo · Add a secret
+  description: >-
+    Injeta um segredo do Secrets Manager como variável de ambiente de um serviço.
+    · Exposes a Secrets Manager value to a service as an environment variable.
   tags: [service, secrets, platform]
 spec:
   owner: group:default/platform
   type: service
 
   parameters:
-    - title: Segredo
+    - title: Segredo · Secret
       description: |
-        Crie o valor antes, fora do Backstage:
+        Crie o valor antes, fora do Backstage · Create the value first, outside Backstage:
         `aws secretsmanager create-secret --name apps/<serviço>/<chave> --secret-string '<valor>'`
       required: [service, env, key]
       properties:
         service:
-          title: Serviço
+          title: Serviço · Service
           type: string
           ui:field: EntityPicker
           ui:options:
@@ -29,19 +33,19 @@ spec:
               kind: Component
               spec.type: service
         env:
-          title: Variável de ambiente
+          title: Variável de ambiente · Environment variable
           type: string
-          description: Ex. DB_PASSWORD
+          description: Ex. · e.g. DB_PASSWORD
           pattern: '^[A-Z_][A-Z0-9_]*$'
         key:
-          title: Chave no Secrets Manager
+          title: Chave no Secrets Manager · Secrets Manager key
           type: string
-          description: O que vem depois de apps/<serviço>/ — ex. db-password
+          description: O que vem depois de apps/<serviço>/ · What follows apps/<service>/ — ex. · e.g. db-password
           pattern: '^[A-Za-z0-9][A-Za-z0-9/_+=.@-]*$'
 
   steps:
     - id: change
-      name: Aplicar (platform-gitops app-secret)
+      name: Aplicar · Apply (platform-gitops app-secret)
       action: platform:github:dispatch-and-wait
       input:
         owner: gulinux86
@@ -54,10 +58,12 @@ spec:
 
   output:
     text:
-      - title: Pronto
+      - title: Pronto · Done
         content: |
-          `${{ parameters.env }}` vem de `apps/${{ parameters.service | parseEntityRef | pick('name') }}/${{ parameters.key }}`.
+          `${{ parameters.env }}` vem de · comes from `apps/${{ parameters.service | parseEntityRef | pick('name') }}/${{ parameters.key }}`.
+
           Os pods são recriados com a variável assim que o Argo CD aplicar.
+          · The pods are recreated with the variable as soon as Argo CD applies it.
     links:
-      - title: Execução
+      - title: Execução · Run
         url: ${{ steps.change.output.runUrl }}
