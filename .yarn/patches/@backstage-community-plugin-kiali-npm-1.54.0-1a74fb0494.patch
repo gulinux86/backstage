@@ -1,0 +1,53 @@
+diff --git a/dist/components/Pf/PfBadges.esm.js b/dist/components/Pf/PfBadges.esm.js
+index a250bd57e424b4ac82b7e118a212ca9bce637665..4a0d44a35efd566528cf97c6da1f2703b910f1e8 100644
+--- a/dist/components/Pf/PfBadges.esm.js
++++ b/dist/components/Pf/PfBadges.esm.js
+@@ -48,6 +48,11 @@ const PFBadges = Object.freeze({
+   HTTPRoute: { badge: "HTTP", tt: "HTTPRoute" },
+   K8sGateway: { badge: "G", tt: "Gateway (K8s)" },
+   K8sHTTPRoute: { badge: "HTTP", tt: "HTTPRoute (K8s)" },
++  K8sGatewayClass: { badge: "GC", tt: "GatewayClass (K8s)" },
++  K8sGRPCRoute: { badge: "GRPC", tt: "GRPCRoute (K8s)" },
++  K8sReferenceGrant: { badge: "RG", tt: "ReferenceGrant (K8s)" },
++  K8sTCPRoute: { badge: "TCP", tt: "TCPRoute (K8s)" },
++  K8sTLSRoute: { badge: "TLS", tt: "TLSRoute (K8s)" },
+   Handler: { badge: "H", tt: "Handler" },
+   Host: { badge: "H", tt: "Host" },
+   Instance: { badge: "I", tt: "Instance" },
+@@ -142,10 +147,11 @@ const kialiBadgeSmall = kialiStyle({
+ });
+ class PFBadge extends React.PureComponent {
+   render() {
+-    const key = this.props.keyValue || `pfbadge-${this.props.badge.badge}`;
++    const pfBadge = this.props.badge ?? { badge: "?", tt: "Unknown type" };
++    const key = this.props.keyValue || `pfbadge-${pfBadge.badge}`;
+     const ttKey = `tt-${key}`;
+-    const style = { ...this.props.badge.style, ...this.props.style };
+-    const tooltip = this.props.tooltip || this.props.badge.tt;
++    const style = { ...pfBadge.style, ...this.props.style };
++    const tooltip = this.props.tooltip || pfBadge.tt;
+     const className = this.props.size === "sm" ? kialiBadgeSmall : kialiBadge;
+     const badge = /* @__PURE__ */ jsx(
+       Badge,
+@@ -154,7 +160,7 @@ class PFBadge extends React.PureComponent {
+         id: key,
+         isRead: this.props.isRead || false,
+         style,
+-        children: this.props.badge.badge
++        children: pfBadge.badge
+       },
+       key
+     );
+diff --git a/dist/components/VirtualList/VirtualItem.esm.js b/dist/components/VirtualList/VirtualItem.esm.js
+index af874f5a672695ea3732ef39a47cf96eb60bf4ff..d12ccc13011caa89bc4e64a2aceec88c40ff4baf 100644
+--- a/dist/components/VirtualList/VirtualItem.esm.js
++++ b/dist/components/VirtualList/VirtualItem.esm.js
+@@ -25,7 +25,7 @@ const VirtualItem = (props) => {
+         props.item.apiVersion,
+         props.item.kind
+       )
+-    )];
++    )] ?? { badge: props.item.kind ?? "?", tt: props.item.kind ?? "Unknown" };
+   };
+   const linkColor = useLinkStyle();
+   const renderDetails = (item2, health) => {

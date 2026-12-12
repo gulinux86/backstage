@@ -1375,7 +1375,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage-community/plugin-kiali@npm:^1.54.0":
+"@backstage-community/plugin-kiali@npm:1.54.0":
   version: 1.54.0
   resolution: "@backstage-community/plugin-kiali@npm:1.54.0"
   dependencies:
@@ -1426,6 +1426,60 @@ __metadata:
     react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0
     react-router-dom: ^6.0.0
   checksum: 10c0/af8f76dc5291e1377a0ed40e56d089a03cdcd15cabb56efdf19c63d045d4d1cd0e26e70496413196c5e6135982a1a62f08ffbcdddc5323a7302e2324eac09b5e
+  languageName: node
+  linkType: hard
+
+"@backstage-community/plugin-kiali@patch:@backstage-community/plugin-kiali@npm%3A1.54.0#~/.yarn/patches/@backstage-community-plugin-kiali-npm-1.54.0-1a74fb0494.patch":
+  version: 1.54.0
+  resolution: "@backstage-community/plugin-kiali@patch:@backstage-community/plugin-kiali@npm%3A1.54.0#~/.yarn/patches/@backstage-community-plugin-kiali-npm-1.54.0-1a74fb0494.patch::version=1.54.0&hash=18253c"
+  dependencies:
+    "@backstage-community/plugin-kiali-common": "npm:^0.12.0"
+    "@backstage-community/plugin-kiali-react": "npm:^0.9.0"
+    "@backstage/catalog-model": "npm:^1.10.0"
+    "@backstage/core-compat-api": "npm:^0.5.15"
+    "@backstage/core-components": "npm:^0.18.13"
+    "@backstage/core-plugin-api": "npm:^1.12.9"
+    "@backstage/frontend-plugin-api": "npm:^0.18.1"
+    "@backstage/plugin-catalog-react": "npm:^3.2.3"
+    "@material-ui/core": "npm:^4.9.13"
+    "@material-ui/icons": "npm:^4.11.3"
+    "@material-ui/lab": "npm:^4.0.0-alpha.45"
+    "@mui/icons-material": "npm:^5.15.8"
+    "@mui/material": "npm:^5.17.1"
+    "@mui/system": "npm:^5.17.1"
+    "@mui/x-charts": "npm:6.19.8"
+    "@patternfly/patternfly": "npm:^6.0.0"
+    "@patternfly/react-core": "npm:^6.0.0"
+    "@patternfly/react-icons": "npm:^6.0.0"
+    "@patternfly/react-tokens": "npm:^6.0.0"
+    "@patternfly/react-topology": "npm:6.7.0"
+    ace-builds: "npm:^1.32.7"
+    axios: "npm:^1.7.4"
+    cytoscape: "npm:3.35.0"
+    d3-format: "npm:^3.1.0"
+    d3-transition: "npm:^3.0.1"
+    deep-freeze: "npm:0.0.1"
+    history: "npm:^5.3.0"
+    js-yaml: "npm:^3.13.1"
+    json-beautify: "npm:1.1.1"
+    lodash: "npm:^4.17.21"
+    micro-memoize: "npm:4.2.0"
+    moment: "npm:^2.29.4"
+    prop-types: "npm:^15.8.1"
+    react-ace: "npm:9.5.0"
+    react-copy-to-clipboard: "npm:5.x"
+    react-use: "npm:^17.4.0"
+    screenfull: "npm:5.2.0"
+    typesafe-actions: "npm:^4.2.1"
+    typestyle: "npm:^2.4.0"
+    victory-box-plot: "npm:^36.9.1"
+    victory-core: "npm:^36.9.1"
+    victory-voronoi-container: "npm:^36.9.1"
+  peerDependencies:
+    react: ^16.13.1 || ^17.0.0 || ^18.0.0
+    react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0
+    react-router-dom: ^6.0.0
+  checksum: 10c0/eee090881fe9c03fd9d90473fbcb54fd886b416b1f9776643aa7d3bfbd883a0c1fd0c5a04aa21feea378fb26fe404886961cd84f70658eb7a95d0a3defa354be
   languageName: node
   linkType: hard
 
@@ -14007,7 +14061,7 @@ __metadata:
   resolution: "app@workspace:packages/app"
   dependencies:
     "@backstage-community/plugin-github-actions": "npm:^1.7.0"
-    "@backstage-community/plugin-kiali": "npm:^1.54.0"
+    "@backstage-community/plugin-kiali": "patch:@backstage-community/plugin-kiali@npm%3A1.54.0#~/.yarn/patches/@backstage-community-plugin-kiali-npm-1.54.0-1a74fb0494.patch"
     "@backstage-community/plugin-tech-insights": "npm:^1.5.0"
     "@backstage/cli": "npm:^0.36.8"
     "@backstage/core-components": "npm:^0.18.16"
