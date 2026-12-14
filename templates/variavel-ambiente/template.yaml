@@ -34,6 +34,15 @@ spec:
             catalogFilter:
               kind: Component
               spec.type: service
+        currentValues:
+          title: Valores atuais · Current values
+          type: string
+          ui:field: CurrentValues
+          ui:options:
+            show: env
+          ui:backstage:
+            review:
+              show: false
         action:
           title: Ação · Action
           type: string

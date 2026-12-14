@@ -5,6 +5,7 @@ import { homeModule } from './modules/home';
 import { signInModule } from './modules/signIn';
 import { translationsModule } from './modules/i18n';
 import { themeModule } from './modules/theme';
+import { scaffolderModule } from './modules/scaffolder';
 
 export default createApp({
   features: [
@@ -14,5 +15,6 @@ export default createApp({
     signInModule,
     translationsModule,
     themeModule,
+    scaffolderModule,
   ],
 });
