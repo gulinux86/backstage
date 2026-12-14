@@ -67,20 +67,35 @@ spec:
           path: ${{ parameters.path or '' }}
           secrets: ${{ 'true' if parameters.secrets else 'false' }}
 
+    - id: cluster
+      name: Aplicando no cluster · Rolling out (Argo CD)
+      # Follows app-<name> in Argo CD until the merged change runs (synced to the
+      # merge, Healthy) or, removing, until it is gone; logs the rollout.
+      action: platform:argocd:wait
+      input:
+        application: app-${{ parameters.name }}
+        refresh: [tenants]
+        timeoutMinutes: 15
+
   output:
     text:
       - title: Pronto · Done
         content: |
           **${{ parameters.name }}** foi criado: repositório, primeiro build e as duas PRs mergeadas.
-          O Argo CD faz o deploy em `app-${{ parameters.name }}` em instantes, na rota
+          Já está rodando em `app-${{ parameters.name }}` (Argo CD sincronizado e Healthy), na rota
           `${{ parameters.path or '/' + parameters.name }}`. O serviço aparece no catálogo em até 5 minutos.
 
           **${{ parameters.name }}** was created: repository, first build and both pull requests merged.
-          Argo CD deploys it to `app-${{ parameters.name }}` shortly, on route
+          It already runs in `app-${{ parameters.name }}` (Argo CD synced and Healthy), on route
           `${{ parameters.path or '/' + parameters.name }}`. The service shows in the catalog within 5 minutes.
+      - title: Pull requests
+        content: |
+          ${{ steps.onboard.output.pullRequestsText }}
     links:
       - title: Execução do onboarding · Onboarding run
         url: ${{ steps.onboard.output.runUrl }}
+      - title: Argo CD
+        url: ${{ steps.cluster.output.url }}
       - title: Repositório · Repository
         url: https://github.com/gulinux86/${{ parameters.name }}
       - title: No catálogo · In the catalog

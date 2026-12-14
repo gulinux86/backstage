@@ -63,15 +63,28 @@ spec:
           confirm: ${{ parameters.confirm }}
           repository: ${{ parameters.repository }}
 
+    - id: cluster
+      name: Removendo do cluster · Removing from the cluster (Argo CD)
+      # Follows app-<name> in Argo CD until the merged change runs (synced to the
+      # merge, Healthy) or, removing, until it is gone; logs the rollout.
+      action: platform:argocd:wait
+      input:
+        application: app-${{ parameters.service | parseEntityRef | pick('name') }}
+        absent: true
+        refresh: [tenants]
+
   output:
     text:
       - title: Pronto · Done
         content: |
-          O tenant e os valores foram removidos; o Argo CD apaga o namespace em instantes.
+          O serviço saiu do cluster: tenant e valores removidos, Application e workloads apagados pelo Argo CD (o namespace sai logo em seguida).
           Imagens no ECR e segredos no Secrets Manager ficam — a execução mostra como apagá-los.
 
-          · The tenant and the values were removed; Argo CD deletes the namespace shortly.
+          · The service is gone from the cluster: tenant and values removed, Application and workloads deleted by Argo CD (the namespace follows shortly).
           ECR images and Secrets Manager values stay — the run shows how to delete them.
+      - title: Pull requests
+        content: |
+          ${{ steps.change.output.pullRequestsText }}
     links:
       - title: Execução · Run
         url: ${{ steps.change.output.runUrl }}
