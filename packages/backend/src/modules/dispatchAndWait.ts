@@ -46,7 +46,13 @@ function createDispatchAndWaitAction(config: Config) {
       },
     },
     async handler(ctx) {
-      const { owner, repo, workflowId, ref, inputs, timeoutMinutes } = ctx.input;
+      // The schema's .default()s are documentation only: the scaffolder validates
+      // the input against the schema but hands the handler the raw values, so an
+      // omitted ref reached GitHub as no ref at all (422 "ref wasn't supplied").
+      const { owner, repo, workflowId } = ctx.input;
+      const ref = ctx.input.ref ?? 'main';
+      const inputs = ctx.input.inputs ?? {};
+      const timeoutMinutes = ctx.input.timeoutMinutes ?? 30;
       const token = integrations.github.byHost('github.com')?.config.token;
       if (!token) throw new Error('No GitHub token in integrations.github');
 
