@@ -2,7 +2,8 @@
 
 The platform's developer portal, on EKS (hml): a home page with the platform's
 shortcuts and health, the software catalog, the self-service templates (**Novo
-serviço**, **Ajustar recursos**, **Adicionar segredo**), and each service's deploys
+serviço**, **Ajustar recursos**, **Adicionar segredo**, **Variável de ambiente**,
+**Voltar versão**, **Rotas e health checks**, **Remover serviço**), and each service's deploys
 (Argo CD), pods (Kubernetes), mesh (Kiali), scorecard and pull requests. English by
 default, Portuguese one click away.
 
@@ -22,7 +23,7 @@ Created with `@backstage/create-app` 0.9.4 (new frontend system), then:
 | The **Novo serviço** template | `templates/novo-servico/template.yaml` |
 | Teams and users | `catalog/org.yaml` |
 | Image built entirely in Docker | `Dockerfile` (root); `packages/backend/Dockerfile` is create-app's host-build variant, unused |
-| Templates **Ajustar recursos** and **Adicionar segredo** | `templates/`; they run platform-gitops' `app-resources` and `app-secret` |
+| Templates **Ajustar recursos**, **Adicionar segredo**, **Variável de ambiente**, **Voltar versão**, **Rotas e health checks** and **Remover serviço** | `templates/`; they run platform-gitops' `app-resources`, `app-secret`, `app-env`, `app-rollback`, `app-route` and `offboard-app`. Each is listed under `catalog.locations` in `app-config.production.yaml` |
 | `platform:github:dispatch-and-wait`: dispatches a workflow and follows its run, so a template shows the run's steps and fails when it fails | `packages/backend/src/modules/dispatchAndWait.ts` |
 | Argo CD on a service's page (Roadie), through a read-only account eks-terraform creates. Tab and cards only where `argocd/app-name` or `argocd/app-selector` is set (platform-gitops and app-gitops select their Applications by the `platform/repo` label) | `argocd:` in `app-config.production.yaml`; credentials from `platform/argocd/backstage`; filters under `app.extensions` in `app-config.yaml` |
 | GitHub Actions tab (runs of the service's repository) | `@backstage-community/plugin-github-actions` |

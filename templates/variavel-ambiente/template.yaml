@@ -1,0 +1,90 @@
+# "Variável de ambiente": set or remove a plain environment variable of a service.
+#
+# platform-gitops' app-env workflow writes one `env:` entry in
+# apps/<name>/values.yaml in app-gitops and merges the pull request once its checks
+# pass. The value is in Git: secrets go through "Adicionar segredo".
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: variavel-ambiente
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Variável de ambiente · Environment variable
+  description: >-
+    Define, altera ou remove uma variável de ambiente de um serviço — PR no app-gitops,
+    validada e aplicada. · Sets, changes or removes a service's environment variable —
+    an app-gitops pull request, validated and applied.
+  tags: [service, config, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Variável · Variable
+      description: |
+        O valor fica no Git. Senhas e tokens vão em **Adicionar segredo**.
+        · The value is stored in Git. Passwords and tokens go in **Add a secret**.
+      required: [service, action, variable]
+      properties:
+        service:
+          title: Serviço · Service
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        action:
+          title: Ação · Action
+          type: string
+          enum: [set, remove]
+          enumNames:
+            - Definir ou alterar · Set or change
+            - Remover · Remove
+          default: set
+        variable:
+          title: Nome · Name
+          type: string
+          description: Ex. · e.g. LOG_LEVEL, FEATURE_CHECKOUT_V2
+          pattern: '^[A-Za-z_][A-Za-z0-9_]{0,127}$'
+      dependencies:
+        action:
+          oneOf:
+            - properties:
+                action:
+                  const: set
+                value:
+                  title: Valor · Value
+                  type: string
+                  description: Ex. · e.g. debug, true, https://api.example.com
+                  maxLength: 4096
+              required: [value]
+            - properties:
+                action:
+                  const: remove
+
+  steps:
+    - id: change
+      name: Aplicar · Apply (platform-gitops app-env)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: app-env.yml
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          action: ${{ parameters.action }}
+          variable: ${{ parameters.variable }}
+          value: ${{ parameters.value or '' }}
+
+  output:
+    text:
+      - title: Pronto · Done
+        content: |
+          A PR foi validada e mergeada; o Argo CD recria os pods com a variável em instantes.
+          · The pull request was validated and merged; Argo CD recreates the pods with the variable shortly.
+    links:
+      - title: Execução · Run
+        url: ${{ steps.change.output.runUrl }}
+      - title: values.yaml
+        url: https://github.com/gulinux86/app-gitops/blob/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

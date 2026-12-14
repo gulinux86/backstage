@@ -1,0 +1,73 @@
+# "Voltar versão": roll a service back to an image it ran before.
+#
+# platform-gitops' app-rollback workflow reads the images apps/<name>/values.yaml
+# pinned before (its Git history), writes the chosen one and merges the pull request
+# once its checks pass. Only images the service already ran are accepted. The run
+# summary lists the versions to choose from.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: voltar-versao
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Voltar versão · Roll back
+  description: >-
+    Volta um serviço para uma versão que ele já rodou — PR no app-gitops, validada e
+    aplicada. · Rolls a service back to a version it already ran — an app-gitops pull
+    request, validated and applied.
+  tags: [service, release, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Versão · Version
+      description: |
+        Vale até a próxima release do serviço: um push na main dele avança a versão de novo.
+        · Holds until the service's next release: a push to its main moves the version forward again.
+      required: [service]
+      properties:
+        service:
+          title: Serviço · Service
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        version:
+          title: Tag da versão · Version tag
+          type: string
+          description: >-
+            Vazio volta para a versão anterior à atual. Ou a tag (o começo basta), ex.
+            da1fc4c7b549 — a execução lista as versões. · Empty goes back to the version
+            before the current one. Or the tag (its start is enough), e.g. da1fc4c7b549 —
+            the run lists the versions.
+          pattern: '^([A-Za-z0-9][A-Za-z0-9._-]{3,127})?$'
+
+  steps:
+    - id: change
+      name: Aplicar · Apply (platform-gitops app-rollback)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: app-rollback.yml
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          version: ${{ parameters.version or '' }}
+
+  output:
+    text:
+      - title: Pronto · Done
+        content: |
+          A PR foi validada e mergeada; o Argo CD volta os pods para a versão escolhida em instantes.
+          A execução mostra de qual versão para qual, e avisa se há uma PR de release aberta que desfaria a volta.
+
+          · The pull request was validated and merged; Argo CD rolls the pods back shortly.
+          The run shows from which version to which, and warns if an open release pull request would undo it.
+    links:
+      - title: Execução · Run
+        url: ${{ steps.change.output.runUrl }}
+      - title: Histórico · History
+        url: https://github.com/gulinux86/app-gitops/commits/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

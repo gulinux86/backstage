@@ -60,6 +60,22 @@ catalog:
       target: https://github.com/gulinux86/backstage/blob/main/templates/adicionar-segredo/template.yaml
       rules:
         - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/variavel-ambiente/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/voltar-versao/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/rotas-health-checks/template.yaml
+      rules:
+        - allow: [Template]
+    - type: url
+      target: https://github.com/gulinux86/backstage/blob/main/templates/remover-servico/template.yaml
+      rules:
+        - allow: [Template]
   providers:
     github:
       # Every repository of the owner with a catalog-info.yaml on its default branch:

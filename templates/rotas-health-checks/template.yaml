@@ -1,0 +1,118 @@
+# "Rotas e health checks": how a service is reached and how its health is checked.
+#
+# platform-gitops' app-route workflow writes route.path, route.additionalPaths,
+# port, readiness and liveness in apps/<name>/values.yaml in app-gitops and merges
+# the pull request once its checks pass. A path another service routes is refused.
+#
+# Probes belong to the pod, not to a path: every path reaches the same container.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: rotas-health-checks
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Rotas e health checks · Routes and health checks
+  description: >-
+    Muda a rota principal, adiciona ou remove rotas, e ajusta porta, readiness e
+    liveness de um serviço — PR no app-gitops, validada e aplicada. · Changes the main
+    route, adds or removes routes, and adjusts a service's port, readiness and liveness
+    — an app-gitops pull request, validated and applied.
+  tags: [service, routing, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Rotas · Routes
+      description: |
+        Todos os campos vazios mantêm o atual. Cada rota aponta para o mesmo serviço, e o prefixo é removido antes de chegar nele.
+        · Every empty field keeps the current value. Each route points to the same service, and the prefix is stripped before it reaches it.
+      required: [service]
+      properties:
+        service:
+          title: Serviço · Service
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        path:
+          title: Nova rota principal · New main route
+          type: string
+          description: Ex. · e.g. /orders
+          pattern: '^(/[a-z0-9]([a-z0-9/-]*[a-z0-9])?)?$'
+        addPaths:
+          title: Adicionar rotas · Add routes
+          type: array
+          description: Ex. · e.g. /orders-v2, /legacy/orders
+          maxItems: 10
+          items:
+            type: string
+            pattern: '^/[a-z0-9]([a-z0-9/-]*[a-z0-9])?$'
+        removePaths:
+          title: Remover rotas adicionais · Remove additional routes
+          type: array
+          description: A rota principal é alterada, não removida · The main route is changed, not removed.
+          maxItems: 10
+          items:
+            type: string
+            pattern: '^/[a-z0-9]([a-z0-9/-]*[a-z0-9])?$'
+
+    - title: Health checks
+      description: |
+        Valem para o pod, não para uma rota: todas as rotas chegam no mesmo container.
+        Um caminho que a aplicação não responde deixa os pods novos fora do tráfego — o rollout para e os pods atuais continuam atendendo.
+        · They apply to the pod, not to a route: every route reaches the same container.
+        A path the application does not serve keeps new pods out of traffic — the rollout stops and the current pods keep serving.
+      properties:
+        port:
+          title: Porta do container · Container port
+          type: string
+          description: 1024–65535. Padrão · Default 8080.
+          pattern: '^([1-9][0-9]{3,4})?$'
+        readinessPath:
+          title: Readiness — caminho · path
+          type: string
+          description: Pronto para receber tráfego? · Ready for traffic? Padrão · Default /readyz.
+          pattern: '^(/[A-Za-z0-9/_.-]*)?$'
+        readinessInitialDelay:
+          title: Readiness — espera inicial (s) · initial delay (s)
+          type: string
+          description: 0–300. Padrão · Default 25 (espera o mesh do nó · waits for the node's mesh).
+          pattern: '^([0-9]{1,3})?$'
+        livenessPath:
+          title: Liveness — caminho · path
+          type: string
+          description: Está vivo? Falhar reinicia o container · Alive? Failing restarts the container. Padrão · Default /healthz.
+          pattern: '^(/[A-Za-z0-9/_.-]*)?$'
+
+  steps:
+    - id: change
+      name: Aplicar · Apply (platform-gitops app-route)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: app-route.yml
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          path: ${{ parameters.path or '' }}
+          add_paths: ${{ (parameters.addPaths or []) | join(' ') }}
+          remove_paths: ${{ (parameters.removePaths or []) | join(' ') }}
+          port: ${{ parameters.port or '' }}
+          readiness_path: ${{ parameters.readinessPath or '' }}
+          readiness_initial_delay: ${{ parameters.readinessInitialDelay or '' }}
+          liveness_path: ${{ parameters.livenessPath or '' }}
+
+  output:
+    text:
+      - title: Pronto · Done
+        content: |
+          A PR foi validada e mergeada; o Argo CD aplica em instantes. A execução lista as rotas do serviço.
+          · The pull request was validated and merged; Argo CD applies it shortly. The run lists the service's routes.
+    links:
+      - title: Execução · Run
+        url: ${{ steps.change.output.runUrl }}
+      - title: values.yaml
+        url: https://github.com/gulinux86/app-gitops/blob/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

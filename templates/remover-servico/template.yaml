@@ -1,0 +1,77 @@
+# "Remover serviço": the reverse of "Novo serviço".
+#
+# platform-gitops' offboard-app workflow removes the tenant (namespace and Argo CD
+# Application), then apps/<name>/ in app-gitops, then archives (default), deletes or
+# keeps the repository. ECR images and Secrets Manager values are left in place.
+# Only services onboard-app created can have their repository archived or deleted.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: remover-servico
+  # Bilingual on purpose: template text is read from this YAML, not translated by
+  # the portal's language toggle.
+  title: Remover serviço · Remove a service
+  description: >-
+    Tira um serviço da plataforma: namespace, Argo CD, app-gitops e o repositório
+    (arquivado por padrão). · Takes a service off the platform: namespace, Argo CD,
+    app-gitops and the repository (archived by default).
+  tags: [service, platform]
+spec:
+  owner: group:default/platform
+  type: service
+
+  parameters:
+    - title: Serviço · Service
+      description: |
+        **Isto derruba o serviço.** Os pods, o namespace e a rota deixam de existir assim que o Argo CD sincronizar.
+        · **This takes the service down.** Its pods, namespace and route are gone as soon as Argo CD syncs.
+      required: [service, confirm, repository]
+      properties:
+        service:
+          title: Serviço · Service
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: Component
+              spec.type: service
+        confirm:
+          title: Confirme digitando o nome do serviço · Confirm by typing the service's name
+          type: string
+          description: Ex. · e.g. orders-api
+        repository:
+          title: Repositório · Repository
+          type: string
+          enum: [archive, delete, keep]
+          enumNames:
+            - Arquivar (somente leitura, reversível) · Archive (read-only, reversible)
+            - Apagar (irreversível) · Delete (irreversible)
+            - Manter como está · Keep as it is
+          default: archive
+
+  steps:
+    - id: change
+      name: Remover · Remove (platform-gitops offboard-app)
+      action: platform:github:dispatch-and-wait
+      input:
+        owner: gulinux86
+        repo: platform-gitops
+        workflowId: offboard-app.yml
+        timeoutMinutes: 60
+        inputs:
+          name: ${{ parameters.service | parseEntityRef | pick('name') }}
+          confirm: ${{ parameters.confirm }}
+          repository: ${{ parameters.repository }}
+
+  output:
+    text:
+      - title: Pronto · Done
+        content: |
+          O tenant e os valores foram removidos; o Argo CD apaga o namespace em instantes.
+          Imagens no ECR e segredos no Secrets Manager ficam — a execução mostra como apagá-los.
+
+          · The tenant and the values were removed; Argo CD deletes the namespace shortly.
+          ECR images and Secrets Manager values stay — the run shows how to delete them.
+    links:
+      - title: Execução · Run
+        url: ${{ steps.change.output.runUrl }}
