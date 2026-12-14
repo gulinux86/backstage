@@ -13,6 +13,7 @@ export default createTranslationMessages({
     'nav.platform': 'Plataforma',
     'nav.scorecards': 'Scorecards',
     'nav.kiali': 'Service mesh',
+    'nav.costs': 'Custos',
     'nav.apis': 'APIs',
     'nav.docs': 'Documentação',
     'nav.tools': 'Ferramentas',

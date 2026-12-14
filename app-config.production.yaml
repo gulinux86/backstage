@@ -120,6 +120,15 @@ kiali:
       url: http://kiali.observability.svc:20001/kiali/
       urlExternal: http://localhost:20001/kiali/
 
+# OpenCost in the cluster (platform-gitops components/observability/opencost.yaml),
+# behind the proxy endpoint app-config.yaml declares. opencost.baseUrl stays
+# localhost:7007 — the address the browser reaches Backstage at (port-forward).
+proxy:
+  endpoints:
+    '/opencost':
+      target: http://opencost.observability.svc:9003
+      changeOrigin: true
+
 # Docs from each repository's mkdocs.yml (backstage.io/techdocs-ref: dir:.),
 # built on first view with the MkDocs in the image and kept in an emptyDir: the root
 # filesystem is read-only, and a restart just rebuilds them.

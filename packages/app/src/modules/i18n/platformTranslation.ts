@@ -17,6 +17,7 @@ export const platformTranslationRef = createTranslationRef({
       platform: 'Platform',
       scorecards: 'Scorecards',
       kiali: 'Service mesh',
+      costs: 'Costs',
       apis: 'APIs',
       docs: 'Docs',
       tools: 'Tools',
