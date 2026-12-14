@@ -1,5 +1,7 @@
 # backstage
 
+[Português](README.pt.md) · English
+
 The platform's developer portal, on EKS (hml): a home page with the platform's
 shortcuts and health, the software catalog, the self-service templates (**Novo
 serviço**, **Ajustar recursos**, **Adicionar segredo**, **Variável de ambiente**,
@@ -31,6 +33,7 @@ Created with `@backstage/create-app` 0.9.4 (new frontend system), then:
 | GitHub Actions tab (runs of the service's repository) | `@backstage-community/plugin-github-actions` |
 | HTTPRoutes on the Kubernetes tab | `kubernetes.customResources` |
 | TechDocs: each repository's markdown, built on first view (MkDocs in the image, `mkdocs.yml` with `same-dir`) | `techdocs:`; `Dockerfile` |
+| TechDocs in the portal's language: a page's translation is `X.pt.md` beside `X.md`, out of the nav (`not_in_nav` in each `mkdocs.yml`), the two linked at the top (`[Português](README.pt.md) · English`). An addon opens the counterpart that matches the PT\|EN toggle; a page with no translation stays in English. MkDocs' own strings (contents, footer) stay English: mkdocs-static-i18n would translate them, but it cannot run with techdocs-core | `packages/app/src/modules/techdocs/` |
 | Systems `platform` and `services` | `catalog/systems.yaml` |
 | **Kiali** tab: the mesh graph of a service's namespace, from the in-cluster Kiali (anonymous, view-only), on entities with `kiali.io/provider` + `kiali.io/namespace` | `kiali:` in `app-config*.yaml`; backend `plugin-kiali-backend` |
 | A `yarn patch` on the Kiali plugin: 1.54.0 has no badge for ReferenceGrant, GRPCRoute, TCPRoute, TLSRoute or GatewayClass, and its Istio Config tab crashed on one. Re-check it on every Kiali plugin upgrade | `.yarn/patches/` |
