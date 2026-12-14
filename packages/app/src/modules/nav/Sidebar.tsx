@@ -38,6 +38,7 @@ type NavKey =
   | 'nav.create'
   | 'nav.scorecards'
   | 'nav.kiali'
+  | 'nav.costs'
   | 'nav.apis'
   | 'nav.docs'
   | 'nav.settings';
@@ -47,6 +48,7 @@ const TITLES: Record<string, NavKey | undefined> = {
   'page:scaffolder': 'nav.create',
   'page:tech-insights': 'nav.scorecards',
   'page:kiali': 'nav.kiali',
+  'page:opencost': 'nav.costs',
   'page:api-docs': 'nav.apis',
   'page:techdocs': 'nav.docs',
   'page:user-settings': 'nav.settings',
@@ -116,6 +118,7 @@ const SidebarComponent = ({ navItems }: NavContentComponentProps) => {
         <SidebarDivider />
         {nav.take('page:tech-insights')}
         {nav.take('page:kiali')}
+        {nav.take('page:opencost')}
         {nav.take('page:api-docs')}
         {nav.take('page:techdocs')}
         <SidebarDivider />

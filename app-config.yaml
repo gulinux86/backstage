@@ -181,12 +181,20 @@ integrations:
     #   token: ${GHE_TOKEN}
 
 proxy:
-  ### Example for how to add a proxy endpoint for the frontend.
-  ### A typical reason to do this is to handle HTTPS and CORS for internal services.
-  # endpoints:
-  #   '/test':
-  #     target: 'https://example.com'
-  #     changeOrigin: true
+  endpoints:
+    # OpenCost's API (platform-gitops apps/10-opencost.yaml), for the Costs page. The
+    # browser calls Backstage, and Backstage calls OpenCost: no extra port-forward,
+    # no CORS, and the API (which has no authentication of its own) is reached only
+    # by a signed-in portal user. Locally: kubectl -n observability port-forward
+    # svc/opencost 9003. The production config points it inside the cluster.
+    '/opencost':
+      target: http://localhost:9003
+      changeOrigin: true
+
+# The Costs page (@backstage-community/plugin-opencost) reads OpenCost through the
+# proxy above. The browser builds this URL, so it is Backstage's own address.
+opencost:
+  baseUrl: http://localhost:7007/api/proxy/opencost
 
 # Reference documentation http://backstage.io/docs/features/techdocs/configuration
 # Note: After experimenting with basic setup, use CI/CD to generate docs

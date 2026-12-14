@@ -16,6 +16,7 @@
   "dependencies": {
     "@backstage-community/plugin-github-actions": "^1.7.0",
     "@backstage-community/plugin-kiali": "patch:@backstage-community/plugin-kiali@npm%3A1.54.0#~/.yarn/patches/@backstage-community-plugin-kiali-npm-1.54.0-1a74fb0494.patch",
+    "@backstage-community/plugin-opencost": "^0.26.1",
     "@backstage-community/plugin-tech-insights": "^1.5.0",
     "@backstage/cli": "^0.36.8",
     "@backstage/core-components": "^0.18.16",
