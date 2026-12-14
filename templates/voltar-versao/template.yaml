@@ -66,17 +66,30 @@ spec:
           name: ${{ parameters.service | parseEntityRef | pick('name') }}
           version: ${{ parameters.version or '' }}
 
+    - id: cluster
+      name: Aplicando no cluster · Rolling out (Argo CD)
+      # Follows app-<name> in Argo CD until the merged change runs (synced to the
+      # merge, Healthy) or, removing, until it is gone; logs the rollout.
+      action: platform:argocd:wait
+      input:
+        application: app-${{ parameters.service | parseEntityRef | pick('name') }}
+
   output:
     text:
       - title: Pronto · Done
         content: |
-          A PR foi validada e mergeada; o Argo CD volta os pods para a versão escolhida em instantes.
+          Os pods já estão na versão escolhida: PR mergeada, Argo CD sincronizado e Healthy.
           A execução mostra de qual versão para qual, e avisa se há uma PR de release aberta que desfaria a volta.
 
-          · The pull request was validated and merged; Argo CD rolls the pods back shortly.
+          · The pods already run the chosen version: pull request merged, Argo CD synced and Healthy.
           The run shows from which version to which, and warns if an open release pull request would undo it.
+      - title: Pull requests
+        content: |
+          ${{ steps.change.output.pullRequestsText }}
     links:
       - title: Execução · Run
         url: ${{ steps.change.output.runUrl }}
+      - title: Argo CD
+        url: ${{ steps.cluster.output.url }}
       - title: Histórico · History
         url: https://github.com/gulinux86/app-gitops/commits/main/apps/${{ parameters.service | parseEntityRef | pick('name') }}/values.yaml

@@ -65,14 +65,27 @@ spec:
           env: ${{ parameters.env }}
           key: ${{ parameters.key }}
 
+    - id: cluster
+      name: Aplicando no cluster · Rolling out (Argo CD)
+      # Follows app-<name> in Argo CD until the merged change runs (synced to the
+      # merge, Healthy) or, removing, until it is gone; logs the rollout.
+      action: platform:argocd:wait
+      input:
+        application: app-${{ parameters.service | parseEntityRef | pick('name') }}
+
   output:
     text:
       - title: Pronto · Done
         content: |
           `${{ parameters.env }}` vem de · comes from `apps/${{ parameters.service | parseEntityRef | pick('name') }}/${{ parameters.key }}`.
 
-          Os pods são recriados com a variável assim que o Argo CD aplicar.
-          · The pods are recreated with the variable as soon as Argo CD applies it.
+          Os pods já foram recriados com a variável: PR mergeada, Argo CD sincronizado e Healthy.
+          · The pods were recreated with the variable: pull request merged, Argo CD synced and Healthy.
+      - title: Pull requests
+        content: |
+          ${{ steps.change.output.pullRequestsText }}
     links:
       - title: Execução · Run
         url: ${{ steps.change.output.runUrl }}
+      - title: Argo CD
+        url: ${{ steps.cluster.output.url }}
