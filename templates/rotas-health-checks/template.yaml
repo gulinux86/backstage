@@ -37,6 +37,15 @@ spec:
             catalogFilter:
               kind: Component
               spec.type: service
+        currentValues:
+          title: Valores atuais · Current values
+          type: string
+          ui:field: CurrentValues
+          ui:options:
+            show: route
+          ui:backstage:
+            review:
+              show: false
         path:
           title: Nova rota principal · New main route
           type: string

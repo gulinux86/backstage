@@ -22,6 +22,8 @@ backend.add(
 );
 // platform:github:dispatch-and-wait, for the templates that run platform workflows.
 backend.add(import('./modules/dispatchAndWait'));
+// Current chart values of a service, for the templates' "Valores atuais" box.
+backend.add(import('./modules/appValues'));
 
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
