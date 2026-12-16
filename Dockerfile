@@ -6,8 +6,12 @@
 #   build     yarn install, type-check, bundle the backend (and the frontend into it)
 #   deps      production dependencies, with the toolchain native modules need
 #   runtime   node and the app; no toolchain, no npm/yarn, numeric non-root user
+#
+# The official node image comes through ECR Public's mirror of Docker Hub's library,
+# same digest: Docker Hub refused the GitHub runners' pulls on 2026-12-16 (401, then
+# 429 "too many failed login attempts"), and the mirror has no pull limit.
 
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS packages
+FROM public.ecr.aws/docker/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS packages
 WORKDIR /app
 COPY backstage.json package.json yarn.lock .yarnrc.yml ./
 COPY .yarn ./.yarn
@@ -15,7 +19,7 @@ COPY packages packages
 COPY plugins plugins
 RUN find packages plugins -mindepth 2 -maxdepth 2 \! -name package.json -exec rm -rf {} +
 
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
+FROM public.ecr.aws/docker/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 g++ build-essential libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -30,7 +34,7 @@ RUN yarn tsc \
  && tar xzf packages/backend/dist/skeleton.tar.gz -C packages/backend/dist/skeleton \
  && tar xzf packages/backend/dist/bundle.tar.gz -C packages/backend/dist/bundle
 
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS deps
+FROM public.ecr.aws/docker/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS deps
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 g++ build-essential libsqlite3-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -41,7 +45,7 @@ COPY --from=build --chown=node:node /app/.yarnrc.yml /app/backstage.json /app/ya
 COPY --from=build --chown=node:node /app/packages/backend/dist/skeleton/ ./
 RUN yarn workspaces focus --all --production && rm -rf "$(yarn cache clean)" .yarn
 
-FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+FROM public.ecr.aws/docker/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
 # OS fixes published since the base image was built; Python for TechDocs (MkDocs
 # builds each service's docs on first view, techdocs.generator.runIn: local). Then
 # remove what the app never runs: npm and corepack, and pip once the venv is filled —
