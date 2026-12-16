@@ -53,6 +53,7 @@
     "@material-ui/icons": "^4.9.1",
     "@roadiehq/backstage-plugin-argo-cd": "^2.13.2",
     "@roadiehq/backstage-plugin-github-pull-requests": "^3.9.1",
+    "backstage-plugin-techdocs-addon-mermaid": "^0.31.2",
     "react": "^18.0.2",
     "react-dom": "^18.0.2",
     "react-router": "^6.30.2",
