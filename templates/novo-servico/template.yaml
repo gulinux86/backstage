@@ -1,7 +1,8 @@
 # "Novo serviço": a new service on the platform, end to end.
 #
 # The form only collects the inputs; platform-gitops' onboard-app does the work —
-# repository from the service skeleton, first build, apps/<name>/values.yaml in
+# repository from the service skeleton in the chosen language (Go, Python with
+# FastAPI, Node.js with Express), first build, apps/<name>/values.yaml in
 # app-gitops, the tenant in platform-gitops, Argo CD deploys it. The new repository
 # carries a catalog-info.yaml, so the service appears in the catalog by itself within
 # a few minutes (GitHub discovery).
@@ -15,14 +16,14 @@ metadata:
   description: >-
     Cria um serviço novo na plataforma — repositório, pipeline, deploy no EKS e rota no gateway.
     · Creates a new service on the platform — repository, pipeline, EKS deploy and gateway route.
-  tags: [go, service, platform]
+  tags: [service, platform, go, python, nodejs]
 spec:
   owner: group:default/platform
   type: service
 
   parameters:
     - title: Serviço · Service
-      required: [name, owner]
+      required: [name, language, owner]
       properties:
         name:
           title: Nome · Name
@@ -32,6 +33,20 @@ spec:
             · Repository, apps/<name> and namespace app-<name>. Lowercase, digits and hyphens.
           pattern: '^[a-z][a-z0-9-]{0,38}[a-z0-9]$'
           ui:autofocus: true
+        language:
+          title: Linguagem · Language
+          type: string
+          description: >-
+            O código inicial do repositório. Todos seguem o mesmo contrato da plataforma
+            (porta 8080, /healthz, /readyz, desligamento gracioso, usuário não-root).
+            · The repository's starting code. All follow the same platform contract
+            (port 8080, /healthz, /readyz, graceful shutdown, non-root user).
+          default: go
+          enum: [go, python, node]
+          enumNames:
+            - Go
+            - Python (FastAPI)
+            - JavaScript — Node.js (Express)
         owner:
           title: Time dono · Owning team
           type: string
@@ -64,6 +79,7 @@ spec:
         inputs:
           name: ${{ parameters.name }}
           team: ${{ parameters.owner | parseEntityRef | pick('name') }}
+          language: ${{ parameters.language }}
           path: ${{ parameters.path or '' }}
           secrets: ${{ 'true' if parameters.secrets else 'false' }}
 
