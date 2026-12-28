@@ -65,6 +65,32 @@ spec:
           title: Ler segredos em apps/<nome>/* no Secrets Manager · Read secrets under apps/<name>/*
           type: boolean
           default: false
+    # The defaults written here live in platform-gitops' onboard-app (memory by
+    # language) and app-gitops' charts/service (CPU, Go's memory, replicas): keep in step.
+    - title: Recursos (opcional) · Resources (optional)
+      description: >-
+        Por pod. Vazio usa o padrão da plataforma. O serviço roda com 3 a 6 réplicas,
+        conforme a CPU; tudo pode mudar depois em "Ajustar recursos".
+        · Per pod. Empty uses the platform's default. The service runs 3 to 6 replicas,
+        following CPU; everything can change later in "Adjust resources".
+      properties:
+        cpu:
+          title: CPU (request)
+          type: string
+          description: >-
+            Vazio usa 50m. Mínimo 10m. Ex.: 100m, 500m, 1.
+            · Empty uses 50m. At least 10m. E.g. 100m, 500m, 1.
+          pattern: '^([1-9][0-9]{1,4}m|[1-9][0-9]?)?$'
+          ui:placeholder: 50m
+        memory:
+          title: Memória · Memory (request + limit)
+          type: string
+          description: >-
+            Vazio usa 64Mi em Go e 128Mi em Python e Node.js. Mínimo 64Mi. Ex.: 256Mi, 1Gi.
+            · Empty uses 64Mi for Go and 128Mi for Python and Node.js. At least 64Mi.
+            E.g. 256Mi, 1Gi.
+          pattern: '^((6[4-9]|[7-9][0-9]|[1-9][0-9]{2,4})Mi|[1-9][0-9]{0,4}Gi)?$'
+          ui:placeholder: Go 64Mi · Python, Node.js 128Mi
 
   steps:
     - id: onboard
@@ -81,6 +107,8 @@ spec:
           team: ${{ parameters.owner | parseEntityRef | pick('name') }}
           language: ${{ parameters.language }}
           path: ${{ parameters.path or '' }}
+          cpu: ${{ parameters.cpu or '' }}
+          memory: ${{ parameters.memory or '' }}
           secrets: ${{ 'true' if parameters.secrets else 'false' }}
 
     - id: cluster
@@ -100,10 +128,12 @@ spec:
           **${{ parameters.name }}** foi criado: repositório, primeiro build e as duas PRs mergeadas.
           Já está rodando em `app-${{ parameters.name }}` (Argo CD sincronizado e Healthy), na rota
           `${{ parameters.path or '/' + parameters.name }}`. O serviço aparece no catálogo em até 5 minutos.
+          Recursos por pod: CPU `${{ parameters.cpu or '50m' }}`, memória `${{ parameters.memory or ('64Mi' if parameters.language == 'go' else '128Mi') }}`.
 
           **${{ parameters.name }}** was created: repository, first build and both pull requests merged.
           It already runs in `app-${{ parameters.name }}` (Argo CD synced and Healthy), on route
           `${{ parameters.path or '/' + parameters.name }}`. The service shows in the catalog within 5 minutes.
+          Resources per pod: CPU `${{ parameters.cpu or '50m' }}`, memory `${{ parameters.memory or ('64Mi' if parameters.language == 'go' else '128Mi') }}`.
       - title: Pull requests
         content: |
           ${{ steps.onboard.output.pullRequestsText }}
