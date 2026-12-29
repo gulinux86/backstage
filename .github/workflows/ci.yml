@@ -1,0 +1,45 @@
+# Type-check, lint and unit tests. The image build (release.yml) type-checks too, but
+# never runs a test: without this, a policy that let everyone remove a service would
+# build, scan clean and ship.
+#
+# No path filter: `test` is meant to be a required check, and one that does not start
+# blocks the merge.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+
+      # The Dockerfile's major version.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # The Yarn release committed in .yarn/releases, not one from the runner.
+      - name: Install
+        run: node .yarn/releases/yarn-4.13.0.cjs install --immutable
+
+      - name: Type-check
+        run: node .yarn/releases/yarn-4.13.0.cjs tsc
+
+      - name: Lint
+        run: node .yarn/releases/yarn-4.13.0.cjs lint:all
+
+      - name: Test
+        run: node .yarn/releases/yarn-4.13.0.cjs test --watchAll=false
