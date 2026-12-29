@@ -96,7 +96,7 @@ merge ─▶ release (ci-templates service-release, pinned by SHA)
            promote  looks for apps/backstage/values.yaml in app-gitops: none (Backstage is
                     platform, not an application), so a warning and nothing else
        ─▶ promote (this repository)
-           token    the service-release App, scoped to platform-gitops for an hour
+           token    the platform-release App, on platform-gitops only, for an hour
            pin      the one `image: …/apps/backstage:…` line in
                     components/backstage/backstage.yaml (fails unless exactly one)
            PR       "fix: roll Backstage to <sha>", branch release/backstage/<tag>;
@@ -106,7 +106,10 @@ merge ─▶ release (ci-templates service-release, pinned by SHA)
 
 The pull request is opened by the App, not `GITHUB_TOKEN`, because only then does
 platform-gitops' CI run on it. It is never auto-merged: each portal image is merged by
-hand. The App (`gulinux86-service-release`) must stay installed on platform-gitops.
+hand. The App (`gulinux86-platform-release`) is installed on platform-gitops
+only, and its key (`PLATFORM_APP_CLIENT_ID`, `PLATFORM_APP_PRIVATE_KEY`) is in the
+`platform-release` environment, deployable from `main` only. It is not the
+service-release App, whose key every service repository holds.
 
 ## Locally
 
