@@ -38,6 +38,9 @@ jobs:
     # The image output is empty on pull requests: nothing was pushed.
     if: needs.release.outputs.image != ''
     runs-on: ubuntu-latest
+    # Holds the platform App's key; deployable from main only, so a workflow on
+    # another branch cannot read it.
+    environment: platform-release
     permissions:
       contents: read
     # One release at a time, in order: a later commit's pull request must not be
@@ -49,16 +52,17 @@ jobs:
       PLATFORM: gulinux86/platform-gitops
       FILE: components/backstage/backstage.yaml
     steps:
-      # The same App service-release uses for app-gitops (gulinux86-service-release),
-      # scoped to platform-gitops for an hour. A pull request opened with this
-      # workflow's GITHUB_TOKEN would not start platform-gitops' CI; one opened by
-      # an App does. The App must be installed on platform-gitops.
+      # gulinux86-platform-release, installed on platform-gitops only; the token lasts
+      # an hour. Not the App service-release uses for app-gitops: every service
+      # repository holds that one's key, and platform-gitops can change the whole
+      # cluster. A pull request opened with this workflow's GITHUB_TOKEN would not
+      # start platform-gitops' CI; one opened by an App does.
       - name: platform-gitops token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ secrets.GITOPS_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          client-id: ${{ secrets.PLATFORM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PLATFORM_APP_PRIVATE_KEY }}
           owner: gulinux86
           repositories: platform-gitops
           permission-contents: write
