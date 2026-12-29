@@ -67,7 +67,7 @@ const LABEL: Record<string, string> = {
   error: 'Erro · Error',
 };
 
-function createDispatchAndWaitAction(config: Config) {
+export function createDispatchAndWaitAction(config: Config) {
   return createTemplateAction({
     id: 'platform:github:dispatch-and-wait',
     description:
